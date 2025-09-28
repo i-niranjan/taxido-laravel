@@ -1,7 +1,8 @@
-version: '3.8'
+version: "3.8"
 
 services:
   app:
+    image: mylaravel:latest
     build:
       context: .
       dockerfile: Dockerfile
@@ -33,7 +34,7 @@ services:
       - AWS_DEFAULT_REGION=your_aws_region
       - GOOGLE_MAP_API_KEY=your_google_map_api_key
     volumes:
-      - .:/var/www/html
+      # docker compose down -v
       - storage:/var/www/html/storage
 
   mysql:
@@ -63,13 +64,13 @@ services:
       - app-network
 
   queue:
-    image: php:8.3-fpm-alpine
-    command: php /var/www/html/artisan queue:work --tries=3
+    image: mylaravel:latest
+    working_dir: /var/www/html
+    command: php artisan queue:work --tries=3
     depends_on:
       - app
       - mysql
     volumes:
-      - .:/var/www/html
       - storage:/var/www/html/storage
     networks:
       - app-network
